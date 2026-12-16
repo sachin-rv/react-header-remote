@@ -1,13 +1,14 @@
 
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-
+import { useSelector } from 'react-redux';
+import type { RootState } from '@shop/shared-state';
 import './Header.scss';
 
-const CART_STORAGE_KEY = 'shop-cart';
-const CART_UPDATED_EVENT = 'shop:cart-updated';
+// const CART_STORAGE_KEY = 'shop-cart';
+// const CART_UPDATED_EVENT = 'shop:cart-updated';
 
-const getCartCount = () => {
+/* const getCartCount = () => {
   try {
     const items = JSON.parse(
       localStorage.getItem(CART_STORAGE_KEY) || '[]'
@@ -21,15 +22,23 @@ const getCartCount = () => {
   } catch {
     return 0;
   }
-};
+}; */
 
 const Header = ({siteName} : {siteName: string}) => {
-  const [cartCount, setCartCount] = useState(getCartCount);
+  // const [cartCount, setCartCount] = useState(getCartCount);
   const [menuOpen, setMenuOpen] = useState(false);
 
+  const cartCount = useSelector(
+    (state: RootState) =>
+      state.cart.items.reduce(
+        (total, item) => total + item.quantity,
+        0
+      )
+  );
+
   useEffect(() => {
-    const updateCount = () => {
-      setCartCount(getCartCount());
+    /* const updateCount = () => {
+      // setCartCount(getCartCount());
     };
 
     window.addEventListener(
@@ -46,7 +55,7 @@ const Header = ({siteName} : {siteName: string}) => {
       );
 
       window.removeEventListener('storage', updateCount);
-    };
+    }; */
   }, []);
 
   return (
