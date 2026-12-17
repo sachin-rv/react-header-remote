@@ -1,21 +1,62 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Provider, useSelector } from 'react-redux';
-
-import { useCartCount } from './hooks/useCartCount';
 
 import './Header.scss';
-import { headerStore } from './store';
+
+function getStoredCartCount() {
+  try {
+    const storedCart = JSON.parse(
+      localStorage.getItem('shop-cart') || '[]'
+    );
+    const items: unknown[] = Array.isArray(storedCart)
+      ? storedCart
+      : typeof storedCart === 'object' &&
+          storedCart !== null &&
+          'items' in storedCart &&
+          Array.isArray(storedCart.items)
+        ? storedCart.items
+        : [];
+
+    return items.reduce<number>((total, item) => {
+      if (
+        typeof item === 'object' &&
+        item !== null &&
+        'quantity' in item &&
+        typeof item.quantity === 'number'
+      ) {
+        return total + item.quantity;
+      }
+
+      return total;
+    }, 0);
+  } catch {
+    return 0;
+  }
+}
 
 const HeaderContent = ({ siteName }: { siteName: string }) => {
   const [menuOpen, setMenuOpen] = useState(false);
+  const [cartCount, setCartCount] = useState(getStoredCartCount);
 
-  useCartCount();
+  useEffect(() => {
+    const updateCartCount = () => {
+      setCartCount(getStoredCartCount());
+    };
 
-  const cartCount = useSelector(
-    (state: { header: { cartCount: number } }) => state.header.cartCount
-  );
+    window.addEventListener(
+      'shop:cart-updated',
+      updateCartCount
+    );
+
+    return () => {
+      window.removeEventListener(
+        'shop:cart-updated',
+        updateCartCount
+      );
+    };
+  }, []);
+
 
   return (
     <header className="store-header">
@@ -74,9 +115,7 @@ const HeaderContent = ({ siteName }: { siteName: string }) => {
 };
 
 const Header = ({ siteName }: { siteName: string }) => (
-  <Provider store={headerStore}>
-    <HeaderContent siteName={siteName} />
-  </Provider>
+  <HeaderContent siteName={siteName} />
 );
 
 export default Header;
