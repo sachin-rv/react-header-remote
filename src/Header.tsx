@@ -1,53 +1,21 @@
 
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Provider, useSelector } from 'react-redux';
+
+import { useCartCount } from './hooks/useCartCount';
 
 import './Header.scss';
+import { headerStore } from './store';
 
-const CART_STORAGE_KEY = 'shop-cart';
-const CART_UPDATED_EVENT = 'shop:cart-updated';
-
-const getCartCount = () => {
-  try {
-    const items = JSON.parse(
-      localStorage.getItem(CART_STORAGE_KEY) || '[]'
-    );
-
-    return items.reduce(
-      (total: number, item: { quantity: number }) =>
-        total + item.quantity,
-      0
-    );
-  } catch {
-    return 0;
-  }
-};
-
-const Header = ({siteName} : {siteName: string}) => {
-  const [cartCount, setCartCount] = useState(getCartCount);
+const HeaderContent = ({ siteName }: { siteName: string }) => {
   const [menuOpen, setMenuOpen] = useState(false);
 
-  useEffect(() => {
-    const updateCount = () => {
-      setCartCount(getCartCount());
-    };
+  useCartCount();
 
-    window.addEventListener(
-      CART_UPDATED_EVENT,
-      updateCount
-    );
-
-    window.addEventListener('storage', updateCount);
-
-    return () => {
-      window.removeEventListener(
-        CART_UPDATED_EVENT,
-        updateCount
-      );
-
-      window.removeEventListener('storage', updateCount);
-    };
-  }, []);
+  const cartCount = useSelector(
+    (state: { header: { cartCount: number } }) => state.header.cartCount
+  );
 
   return (
     <header className="store-header">
@@ -55,7 +23,7 @@ const Header = ({siteName} : {siteName: string}) => {
       <div className="store-header__container">
 
         <Link to="/" className="store-header__logo">
-          Shop {siteName }
+          Shop {siteName}
         </Link>
 
         <button
@@ -68,9 +36,8 @@ const Header = ({siteName} : {siteName: string}) => {
         </button>
 
         <nav
-          className={`store-header__nav ${
-            menuOpen ? 'is-open' : ''
-          }`}
+          className={`store-header__nav ${menuOpen ? 'is-open' : ''
+            }`}
         >
 
           <Link
@@ -102,9 +69,14 @@ const Header = ({siteName} : {siteName: string}) => {
         </nav>
 
       </div>
-
     </header>
   );
 };
+
+const Header = ({ siteName }: { siteName: string }) => (
+  <Provider store={headerStore}>
+    <HeaderContent siteName={siteName} />
+  </Provider>
+);
 
 export default Header;
