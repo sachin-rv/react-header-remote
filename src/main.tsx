@@ -11,7 +11,7 @@ ReactDOM.createRoot(
 ).render(
   <React.StrictMode>
     <BrowserRouter>
-      <Header />
+      <Header siteName={""}/>
     </BrowserRouter>
   </React.StrictMode>
 );

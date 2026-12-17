@@ -18,6 +18,12 @@ export default defineConfig({
         './Header': './src/Header.tsx',
       },
 
+      dts: {
+        generateTypes: {
+          tsConfigPath: './tsconfig.app.json',
+        },
+      },
+
       shared: {
         react: { singleton: true },
         'react-dom': { singleton: true },
