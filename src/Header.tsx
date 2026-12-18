@@ -1,19 +1,15 @@
 
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Provider, useSelector } from "react-redux";
-import { useHeaderCartSync } from "./hooks/useHeaderCartSync";
-import type { RootState } from "./store/store";
 import './Header.scss';
-import { store } from "./store/store";
 
-const HeaderContent = ({siteName}: {siteName: string}) => {
+interface HeaderProps {
+  siteName: string;
+  cartCount: number;
+}
+
+const HeaderContent = ({siteName, cartCount}: HeaderProps) => {
   const [menuOpen, setMenuOpen] = useState(false);
-
-  useHeaderCartSync();
-  const cartCount = useSelector(
-    (state: RootState) => state.header.cartCount
-  );
 
   return (
     <header className="store-header">
@@ -72,10 +68,9 @@ const HeaderContent = ({siteName}: {siteName: string}) => {
   );
 };
 
-const Header = ({siteName}: {siteName: string}) => (
-  <Provider store={store}>
-    <HeaderContent siteName={siteName} />
-  </Provider>
+
+const Header = ({siteName, cartCount}: HeaderProps) => (
+    <HeaderContent siteName={siteName} cartCount={cartCount} />
 );
 
 export default Header;

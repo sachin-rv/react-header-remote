@@ -11,7 +11,7 @@ ReactDOM.createRoot(
 ).render(
   <React.StrictMode>
     <BrowserRouter>
-      <Header siteName={""}/>
+      <Header siteName={""} cartCount={0} />
     </BrowserRouter>
   </React.StrictMode>
 );
